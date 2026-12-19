@@ -1,0 +1,62 @@
+<Window x:Class="CpuCleaner.SelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="860" Height="640" MinWidth="640" MinHeight="460" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI, Tahoma" FlowDirection="RightToLeft" WindowStartupLocation="CenterOwner">
+    <Grid Margin="22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <TextBlock x:Name="tbTitle" FontSize="22" FontWeight="Bold"/>
+        <TextBlock x:Name="tbDesc" Grid.Row="1" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock x:Name="hdrProcs" Text="برنامه‌های پیشنهادی برای بستن (فقط موارد انتخاب‌شده بسته می‌شوند)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <ItemsControl x:Name="icProcs">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,3" Padding="12,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Margin="12,0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="{Binding Reason}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding CpuText}" VerticalAlignment="Center" Margin="10,0" FlowDirection="LeftToRight"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding RamText}" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="hdrStart" Text="برنامه‌های Startup غیرضروری (برای دفعات بعد؛ قابل بازگردانی)" FontWeight="SemiBold" Margin="0,16,0,4" Visibility="Collapsed"/>
+                <ItemsControl x:Name="icStart" Visibility="Collapsed">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,3" Padding="12,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Margin="12,0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+        <DockPanel Grid.Row="3" Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button x:Name="btnConfirm" Style="{StaticResource AccentButton}" Click="Confirm_Click" IsDefault="True"/>
+                <Button Content="انصراف" Click="Cancel_Click" Margin="8,0,0,0" IsCancel="True"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Button Content="انتخاب همه" Click="SelAll_Click"/>
+                <Button Content="هیچ‌کدام" Click="SelNone_Click" Margin="8,0,0,0"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

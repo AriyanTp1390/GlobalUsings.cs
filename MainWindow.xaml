@@ -1,0 +1,220 @@
+<Window x:Class="CpuCleaner.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:CpuCleaner.Controls"
+        Title="CPU Cleaner" Width="1220" Height="780" MinWidth="980" MinHeight="640"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI, Tahoma" FlowDirection="RightToLeft" WindowStartupLocation="CenterScreen"
+        Loaded="Window_Loaded" Closing="Window_Closing" StateChanged="Window_StateChanged">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource LineBrushStatic}" BorderThickness="1,0,0,0">
+            <DockPanel Margin="14,20,14,16">
+                <StackPanel DockPanel.Dock="Top" Margin="6,0,6,22">
+                    <TextBlock Text="CPU CLEANER" FontSize="21" FontWeight="Black" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                    <TextBlock Text="مدیریت هوشمند پردازش‌ها" Style="{StaticResource Muted}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <TextBlock x:Name="tbAdmin" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="6,0,6,8"/>
+                    <Button x:Name="btnAdmin" Content="اجرا با Administrator" Click="BtnAdmin_Click"/>
+                </StackPanel>
+                <StackPanel>
+                    <RadioButton x:Name="navDash"  Tag="0" Content="داشبورد" IsChecked="True" Style="{StaticResource NavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="navScan"  Tag="1" Content="اسکن هوشمند" Style="{StaticResource NavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="navProc"  Tag="2" Content="مدیریت پردازش‌ها" Style="{StaticResource NavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="navStart" Tag="3" Content="Startup Manager" Style="{StaticResource NavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="navGame"  Tag="4" Content="GAMING MODE" Style="{StaticResource NavButton}" Checked="Nav_Checked"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <!-- ═════════ Dashboard ═════════ -->
+            <Grid x:Name="pageDash" Margin="26,22">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,16">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button x:Name="btnScan" Content="SCAN NOW" Style="{StaticResource BigButton}" Click="BtnScan_Click" Margin="0,0,0,0"/>
+                        <Button x:Name="btnClean" Content="SMART CLEAN" Style="{StaticResource BigButton}" Click="BtnClean_Click" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="داشبورد" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <UniformGrid Grid.Row="1" Columns="3" Rows="2">
+                    <Border Style="{StaticResource Card}" Margin="5"><StackPanel><TextBlock Text="تعداد کل Processes" Style="{StaticResource Muted}"/><TextBlock x:Name="tbProcCount" Style="{StaticResource BigValue}" Text="–"/></StackPanel></Border>
+                    <Border Style="{StaticResource Card}" Margin="5"><StackPanel><TextBlock Text="مصرف CPU" Style="{StaticResource Muted}"/><TextBlock x:Name="tbCpu" Style="{StaticResource BigValue}" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                    <Border Style="{StaticResource Card}" Margin="5"><StackPanel><TextBlock Text="مصرف RAM" Style="{StaticResource Muted}"/><TextBlock x:Name="tbRam" Style="{StaticResource BigValue}" Text="–" FontSize="21" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                    <Border Style="{StaticResource Card}" Margin="5"><StackPanel><TextBlock Text="برنامه‌های در حال اجرا (دارای پنجره)" Style="{StaticResource Muted}"/><TextBlock x:Name="tbApps" Style="{StaticResource BigValue}" Text="–"/></StackPanel></Border>
+                    <Border Style="{StaticResource Card}" Margin="5"><StackPanel><TextBlock Text="پردازش‌های پس‌زمینه" Style="{StaticResource Muted}"/><TextBlock x:Name="tbBg" Style="{StaticResource BigValue}" Text="–"/></StackPanel></Border>
+                    <Border Style="{StaticResource Card}" Margin="5"><StackPanel><TextBlock Text="وضعیت کلی عملکرد سیستم" Style="{StaticResource Muted}"/><TextBlock x:Name="tbHealth" Style="{StaticResource BigValue}" Text="–"/></StackPanel></Border>
+                </UniformGrid>
+                <UniformGrid Grid.Row="2" Columns="2" Margin="0,8,0,0">
+                    <Border Style="{StaticResource Card}" Margin="5">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8"><TextBlock x:Name="tbCpuNow" DockPanel.Dock="Left" FontWeight="SemiBold" FlowDirection="LeftToRight"/><TextBlock Text="نمودار زنده CPU"/></DockPanel>
+                            <c:LineChart x:Name="chartCpu" FlowDirection="LeftToRight" MinHeight="120" LineBrush="{DynamicResource AccentBrush}"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="5">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8"><TextBlock x:Name="tbRamNow" DockPanel.Dock="Left" FontWeight="SemiBold" FlowDirection="LeftToRight"/><TextBlock Text="نمودار زنده RAM"/></DockPanel>
+                            <c:LineChart x:Name="chartRam" FlowDirection="LeftToRight" MinHeight="120" LineBrush="{DynamicResource AccentBrush}"/>
+                        </DockPanel>
+                    </Border>
+                </UniformGrid>
+            </Grid>
+
+            <!-- ═════════ Scan ═════════ -->
+            <Grid x:Name="pageScan" Margin="26,22" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button x:Name="btnScan2" Content="SCAN NOW" Style="{StaticResource BigButton}" Click="BtnScan_Click"/>
+                        <Button x:Name="btnClean2" Content="SMART CLEAN" Style="{StaticResource BigButton}" Click="BtnClean_Click" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="اسکن هوشمند" Style="{StaticResource PageTitle}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="14,10">
+                    <TextBlock x:Name="tbScanSummary" TextWrapping="Wrap" Text="برای شروع روی SCAN NOW بزنید. اسکن مصرف واقعی CPU را در یک بازه ۱٫۵ ثانیه‌ای اندازه می‌گیرد."/>
+                </Border>
+                <DataGrid x:Name="dgScan" Grid.Row="2">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Process Name" Binding="{Binding Name}" Width="1.6*"/>
+                        <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                        <DataGridTextColumn Header="CPU" Binding="{Binding Cpu, StringFormat={}{0:F1} %}" Width="80"/>
+                        <DataGridTextColumn Header="RAM" Binding="{Binding Ram, StringFormat={}{0:F0} MB}" Width="100"/>
+                        <DataGridTextColumn Header="نتیجه اسکن" Binding="{Binding Category}" Width="1.2*"/>
+                        <DataGridTextColumn Header="دلیل / وضعیت ایمنی" Binding="{Binding Reason}" Width="2.2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <!-- ═════════ Processes ═════════ -->
+            <Grid x:Name="pageProc" Margin="26,22" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock Text="مدیریت پردازش‌ها" Style="{StaticResource PageTitle}" Margin="0,0,0,12"/>
+                <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button x:Name="btnDetails" Content="جزئیات" Click="BtnDetails_Click"/>
+                        <Button x:Name="btnEndTask" Content="End Task" Style="{StaticResource AccentButton}" Click="BtnEndTask_Click" Margin="8,0,0,0"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+                        <TextBlock Text="مرتب‌سازی:" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <RadioButton x:Name="rbSortCpu" Content="CPU" Style="{StaticResource SegButton}" IsChecked="True" Checked="Sort_Checked"/>
+                        <RadioButton x:Name="rbSortRam" Content="RAM" Style="{StaticResource SegButton}" Checked="Sort_Checked"/>
+                        <RadioButton x:Name="rbSortName" Content="نام" Style="{StaticResource SegButton}" Checked="Sort_Checked"/>
+                    </StackPanel>
+                    <TextBox x:Name="tbSearch" TextChanged="Search_Changed" ToolTip="جست‌وجوی نام پردازش یا PID"/>
+                </DockPanel>
+                <DataGrid x:Name="dgProcs" Grid.Row="2" MouseDoubleClick="BtnDetails_Click">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Process Name" Binding="{Binding Name}" Width="1.6*"/>
+                        <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="70"/>
+                        <DataGridTextColumn Header="CPU Usage" Binding="{Binding Cpu, StringFormat={}{0:F1} %}" Width="95"/>
+                        <DataGridTextColumn Header="RAM Usage" Binding="{Binding Ram, StringFormat={}{0:F0} MB}" Width="105"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="1.3*"/>
+                        <DataGridTextColumn Header="Safety Status" Binding="{Binding LevelText}" Width="1.6*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="tbProcInfo" Grid.Row="3" Style="{StaticResource Muted}" Margin="0,8,0,0"/>
+            </Grid>
+
+            <!-- ═════════ Startup ═════════ -->
+            <Grid x:Name="pageStart" Margin="26,22" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock Text="Startup Manager" Style="{StaticResource PageTitle}" Margin="0,0,0,12" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button x:Name="btnStDisable" Content="غیرفعال کردن اجرای خودکار" Style="{StaticResource AccentButton}" Click="BtnStDisable_Click"/>
+                    <Button x:Name="btnStEnable" Content="فعال‌سازی مجدد" Click="BtnStEnable_Click" Margin="8,0,0,0"/>
+                    <Button x:Name="btnStRefresh" Content="بازخوانی" Click="BtnStRefresh_Click" Margin="8,0,0,0"/>
+                </StackPanel>
+                <DataGrid x:Name="dgStartup" Grid.Row="2">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="نام برنامه" Binding="{Binding Name}" Width="1.2*"/>
+                        <DataGridTextColumn Header="مسیر / دستور اجرا" Binding="{Binding Command}" Width="3*"/>
+                        <DataGridTextColumn Header="محل ثبت" Binding="{Binding Location}" Width="1.5*"/>
+                        <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusText}" Width="90"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock x:Name="tbStartInfo" Grid.Row="3" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="غیرفعال کردن فقط پرچم «اجرای خودکار» را تغییر می‌دهد (همان مکانیزم Task Manager). فایل برنامه و ورودی Run حذف نمی‌شوند و هر زمان قابل فعال‌سازی مجدد است."/>
+            </Grid>
+
+            <!-- ═════════ Gaming Mode ═════════ -->
+            <ScrollViewer x:Name="pageGame" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="26,22">
+                    <DockPanel Margin="0,0,0,14">
+                        <Border x:Name="bdGameState" DockPanel.Dock="Left" CornerRadius="9" Padding="14,8" Background="{StaticResource Panel2Brush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+                            <TextBlock x:Name="tbGameState" Text="GAMING MODE غیرفعال — منتظر اجرای بازی"/>
+                        </Border>
+                        <TextBlock Text="GAMING MODE" Style="{StaticResource PageTitle}" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                    </DockPanel>
+
+                    <UniformGrid Columns="4" Rows="2">
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="CPU Usage" Style="{StaticResource Muted}"/><TextBlock x:Name="gCpu" Style="{StaticResource BigValue}" FontSize="20" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="GPU Usage" Style="{StaticResource Muted}"/><TextBlock x:Name="gGpu" Style="{StaticResource BigValue}" FontSize="20" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="RAM Usage" Style="{StaticResource Muted}"/><TextBlock x:Name="gRam" Style="{StaticResource BigValue}" FontSize="20" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="VRAM Usage" Style="{StaticResource Muted}"/><TextBlock x:Name="gVram" Style="{StaticResource BigValue}" FontSize="20" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="CPU Temperature" Style="{StaticResource Muted}"/><TextBlock x:Name="gCpuT" Style="{StaticResource BigValue}" FontSize="20" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="GPU Temperature" Style="{StaticResource Muted}"/><TextBlock x:Name="gGpuT" Style="{StaticResource BigValue}" FontSize="20" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="تعداد Processes" Style="{StaticResource Muted}"/><TextBlock x:Name="gProcs" Style="{StaticResource BigValue}" FontSize="20" Text="–"/></StackPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="14,10"><StackPanel><TextBlock Text="RAM برنامه‌های پس‌زمینه" Style="{StaticResource Muted}"/><TextBlock x:Name="gBgRam" Style="{StaticResource BigValue}" FontSize="20" Text="–" FlowDirection="LeftToRight" HorizontalAlignment="Right"/></StackPanel></Border>
+                    </UniformGrid>
+                    <TextBlock x:Name="tbHwNote" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="6,4,0,0"/>
+
+                    <Border Style="{StaticResource Card}" Margin="4,12,4,0">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button x:Name="btnBoost" DockPanel.Dock="Left" Content="BOOST FOR GAMING" Style="{StaticResource BigButton}" Click="BtnBoost_Click"/>
+                                <Button x:Name="btnRestore" DockPanel.Dock="Left" Content="بازگردانی تنظیمات قبل از بهینه‌سازی" Click="BtnRestore_Click" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="chkHigh" Content="اولویت پردازشی بازی روی High تنظیم شود (فقط به درخواست من)" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                            <TextBlock x:Name="tbBoostInfo" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,0"
+                                       Text="BOOST فقط پیشنهاد می‌دهد؛ هیچ برنامه‌ای بدون تأیید شما بسته نمی‌شود و پردازش‌های حیاتی ویندوز/آنتی‌ویروس هرگز دست نمی‌خورند."/>
+                        </StackPanel>
+                    </Border>
+
+                    <DockPanel Margin="6,20,6,8">
+                        <Button x:Name="btnAddGame" DockPanel.Dock="Left" Content="＋ افزودن بازی" Style="{StaticResource AccentButton}" Click="BtnAddGame_Click"/>
+                        <TextBlock Text="Game Launcher" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <ItemsControl x:Name="icGames">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Width="196" Margin="5" Padding="0" Cursor="Hand"
+                                        MouseLeftButtonUp="GameCard_Click" Tag="{Binding}" ToolTip="کلیک برای اجرای بازی">
+                                    <StackPanel>
+                                        <Grid Height="112" Background="#10141A">
+                                            <TextBlock Text="{Binding Initial}" FontSize="46" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{Binding Thumb}" Stretch="UniformToFill"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="12,10,12,0" TextTrimming="CharacterEllipsis"/>
+                                        <Button Content="حذف از لیست" Tag="{Binding}" Click="GameRemove_Click" Margin="12,8,12,12" Padding="8,5" FontSize="12"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Gaming Performance Monitor" FontSize="18" FontWeight="SemiBold" Margin="6,20,6,8" FlowDirection="LeftToRight" HorizontalAlignment="Right"/>
+                    <UniformGrid Columns="2" Rows="2">
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="12"><DockPanel><TextBlock Text="CPU Usage" DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,6"/><c:LineChart x:Name="chGCpu" FlowDirection="LeftToRight" Height="110" LineBrush="{DynamicResource AccentBrush}"/></DockPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="12"><DockPanel><TextBlock Text="GPU Usage" DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,6"/><c:LineChart x:Name="chGGpu" FlowDirection="LeftToRight" Height="110" EmptyText="GPU: N/A" LineBrush="{DynamicResource AccentBrush}"/></DockPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="12"><DockPanel><TextBlock Text="RAM Usage" DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,6"/><c:LineChart x:Name="chGRam" FlowDirection="LeftToRight" Height="110" LineBrush="{DynamicResource AccentBrush}"/></DockPanel></Border>
+                        <Border Style="{StaticResource Card}" Margin="4" Padding="12"><DockPanel><TextBlock Text="VRAM Usage" DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,6"/><c:LineChart x:Name="chGVram" FlowDirection="LeftToRight" Height="110" EmptyText="VRAM: N/A" LineBrush="{DynamicResource AccentBrush}"/></DockPanel></Border>
+                    </UniformGrid>
+                    <Border Style="{StaticResource Card}" Margin="4,4,4,20" Padding="14,10">
+                        <TextBlock x:Name="tbFps" TextWrapping="Wrap" FlowDirection="LeftToRight" HorizontalAlignment="Right"
+                                   Text="FPS: N/A — دریافت FPS معتبر نیازمند ردیابی ETW/PresentMon است و در این نسخه عمداً عدد ساختگی نمایش داده نمی‌شود."/>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
